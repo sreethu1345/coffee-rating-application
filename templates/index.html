@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coffee Voting Application</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>☕ Coffee Voting</h1>
+
+        <p>Vote for your favourite coffee!</p>
+
+        <div id="coffee-list">
+            Loading coffees...
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadCoffees() {
+
+            const response = await fetch("/items");
+            const coffees = await response.json();
+
+            const list = document.getElementById("coffee-list");
+
+            list.innerHTML = "";
+
+            const highestVotes = coffees.length
+                ? coffees[0].votes : 0;
+
+            coffees.forEach((coffee, index) => {
+
+                const card = document.createElement("div");
+                card.className = "coffee-card";
+
+                if (highestVotes > 0 &&
+                    coffee.votes === highestVotes) {
+                    card.classList.add("leader");
+                }
+
+                const name = document.createElement("h3");
+                name.textContent = coffee.name;
+
+                const votes = document.createElement("p");
+                votes.textContent = "Votes: " + coffee.votes;
+
+                const button = document.createElement("button");
+                button.textContent = "Vote";
+
+                button.onclick = () => voteCoffee(coffee.id);
+
+                if (coffee.votes === highestVotes &&
+                    highestVotes > 0) {
+                    const badge = document.createElement("span");
+                    badge.textContent = " 🏆 LEADER";
+                    card.appendChild(badge);
+                }
+
+                card.appendChild(name);
+                card.appendChild(votes);
+                card.appendChild(button);
+
+                list.appendChild(card);
+
+            });
+        }
+
+
+        async function voteCoffee(id) {
+
+            const response = await fetch(
+                `/items/${id}/vote`,
+                { method: "POST" }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(result.error);
+                return;
+            }
+
+            loadCoffees();
+        }
+
+
+        loadCoffees();
+
+    </script>
+
+</body>
+</html>
